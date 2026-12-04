@@ -13,6 +13,7 @@ import com.example.uptencuentra.R
 import com.example.uptencuentra.data.sync.EstadoSincronizacion
 import com.example.uptencuentra.ui.components.AppScaffold
 import com.example.uptencuentra.ui.components.WelcomePanel
+import com.example.uptencuentra.ui.components.AjustesNotificaciones
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import com.example.uptencuentra.ui.theme.Dimensions
@@ -26,6 +27,7 @@ fun HomeScreen(onReportLost: () -> Unit, onReportFound: () -> Unit, onMyReports:
     val sinCuenta by viewModel.sinCuenta.collectAsStateWithLifecycle()
     val importando by viewModel.importando.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
+    val alertas by viewModel.alertasActivas.collectAsStateWithLifecycle()
     var confirmarImportacion by remember { mutableStateOf(false) }
     AppScaffold(title = "Inicio") { padding ->
         Column(Modifier.padding(padding).fillMaxWidth().verticalScroll(rememberScrollState())
@@ -63,6 +65,8 @@ fun HomeScreen(onReportLost: () -> Unit, onReportFound: () -> Unit, onMyReports:
                 Text("Asociar reportes de demostración ($sinCuenta)")
             }
             if (error) Text(stringResource(R.string.save_error), color = MaterialTheme.colorScheme.error)
+            AjustesNotificaciones(alertas, demostracion, viewModel::activarAlertas,
+                viewModel::desactivarAlertas, viewModel::probarNotificacion)
             TextButton(onClick = onLogout) { Text(if (demostracion) "Salir de demostración" else stringResource(R.string.logout)) }
         }
     }

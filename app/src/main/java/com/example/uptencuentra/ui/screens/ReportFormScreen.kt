@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import com.example.uptencuentra.ui.components.FotoReporteView
+import com.example.uptencuentra.ui.components.BotonCamaraReporte
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -50,6 +51,8 @@ fun ReportFormScreen(tipo: TipoReporte, onBack: () -> Unit, demostracion: Boolea
                 ReportField(CampoReporte.ACCESORIOS, formulario.accesorios, "Funda, accesorios o adornos", state.errores, viewModel::editar, state.guardando)
                 ReportField(CampoReporte.INSCRIPCION, formulario.inscripcion, "Inscripción, dibujo o marca particular", state.errores, viewModel::editar, state.guardando)
                 if (tipo == TipoReporte.ENCONTRADO) {
+                    BotonCamaraReporte(enabled = !state.guardando && !state.procesandoFoto,
+                        onCaptured = viewModel::seleccionarFoto)
                     OutlinedButton(enabled = !state.guardando && !state.procesandoFoto, onClick = {
                         selectorFoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }) { Text(if (formulario.fotoLocal == null) "Adjuntar foto del hallazgo" else "Cambiar foto") }

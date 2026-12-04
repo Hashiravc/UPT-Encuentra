@@ -3,6 +3,8 @@ package com.example.uptencuentra.data.photos
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -19,15 +21,30 @@ class AlmacenFotos @Inject constructor(@ApplicationContext private val context: 
 
     // Copia una imagen como JPEG reducido y sin los metadatos de la galería original.
     suspend fun importar(uri: Uri): String = withContext(Dispatchers.IO) {
-        require(context.contentResolver.getType(uri)?.startsWith("image/") == true)
+        val captura = if (uri.scheme == "file") File(requireNotNull(uri.path)).canonicalFile else null
+        if (captura != null) {
+            require(captura.parentFile == context.cacheDir.canonicalFile && captura.name.startsWith("captura-") && captura.extension == "jpg")
+        } else require(context.contentResolver.getType(uri)?.startsWith("image/") == true)
+        try {
         val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, limites) }
         require(limites.outWidth in 1..100000 && limites.outHeight in 1..100000)
         var muestra = 1
         while (maxOf(limites.outWidth, limites.outHeight) / muestra > 1600) muestra *= 2
         val opciones = BitmapFactory.Options().apply { inSampleSize = muestra }
-        val bitmap = context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, opciones) }
-        requireNotNull(bitmap)
+        val original = requireNotNull(context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it, null, opciones) })
+        val transformacion = runCatching {
+            context.contentResolver.openInputStream(uri).use { input ->
+                val exif = ExifInterface(requireNotNull(input))
+                Matrix().apply {
+                    if (exif.isFlipped) postScale(-1f, 1f)
+                    postRotate(exif.rotationDegrees.toFloat())
+                }
+            }
+        }.getOrDefault(Matrix())
+        val bitmap = try { Bitmap.createBitmap(original, 0, 0, original.width, original.height, transformacion, true) }
+            catch (error: Exception) { original.recycle(); throw error }
+        if (bitmap !== original) original.recycle()
         val destino = File(carpeta, "${UUID.randomUUID()}.jpg")
         try {
             destino.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it)) }
@@ -35,6 +52,7 @@ class AlmacenFotos @Inject constructor(@ApplicationContext private val context: 
             destino.absolutePath
         } catch (error: Exception) { destino.delete(); throw error
         } finally { bitmap.recycle() }
+        } finally { captura?.delete() }
     }
 
     fun archivo(ruta: String): File {

@@ -15,7 +15,8 @@ data class LoginState(val procesando: Boolean = false, val error: Boolean = fals
 
 @HiltViewModel
 class SessionViewModel @Inject constructor(private val sesion: SesionRepository,
-    private val programador: ProgramadorSincronizacion) : ViewModel() {
+    private val programador: ProgramadorSincronizacion,
+    private val notificaciones: com.example.uptencuentra.data.notifications.CentroNotificaciones) : ViewModel() {
     val usuario = sesion.usuario
     private val mutableState = MutableStateFlow(LoginState())
     val state = mutableState.asStateFlow()
@@ -39,13 +40,13 @@ class SessionViewModel @Inject constructor(private val sesion: SesionRepository,
         if (state.value.procesando) return
         mutableState.value = LoginState(procesando = true)
         viewModelScope.launch {
-            try { programador.detener(); sesion.entrarDemostracion(); mutableState.value = LoginState()
+            try { programador.detener(); notificaciones.limpiarAvisos(); sesion.entrarDemostracion(); mutableState.value = LoginState()
             } catch (cancelacion: CancellationException) { throw cancelacion
             } catch (_: Exception) { mutableState.value = LoginState(error = true) }
         }
     }
 
     fun cerrarSesion() {
-        viewModelScope.launch { programador.detener(); sesion.cerrarSesion(); mutableState.value = LoginState() }
+        viewModelScope.launch { programador.detener(); notificaciones.limpiarAvisos(); sesion.cerrarSesion(); mutableState.value = LoginState() }
     }
 }

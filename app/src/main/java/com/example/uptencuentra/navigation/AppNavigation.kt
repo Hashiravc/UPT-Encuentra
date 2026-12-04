@@ -9,7 +9,8 @@ import com.example.uptencuentra.ui.screens.*
 import com.example.uptencuentra.ui.viewmodel.SessionViewModel
 
 @Composable
-fun AppNavigation(sessionViewModel: SessionViewModel) {
+fun AppNavigation(sessionViewModel: SessionViewModel, destinoNotificacion: Pair<String, String>? = null,
+    onNotificacionConsumida: () -> Unit = {}) {
     val nav = rememberNavController()
     val usuario by sessionViewModel.usuario.collectAsStateWithLifecycle()
     val demo = usuario?.esDemostracion == true
@@ -17,6 +18,14 @@ fun AppNavigation(sessionViewModel: SessionViewModel) {
         nav.navigate(if (usuario == null) Route.Login.route else Route.Home.route) {
             popUpTo(nav.graph.id) { inclusive = false }; launchSingleTop = true
         }
+    }
+    LaunchedEffect(destinoNotificacion, usuario?.id) {
+        val destino = destinoNotificacion ?: return@LaunchedEffect
+        val cuenta = usuario ?: return@LaunchedEffect
+        if (cuenta.id == destino.first && !cuenta.esDemostracion) {
+            nav.navigate(Route.Matches.create(destino.second)) { launchSingleTop = true }
+        }
+        onNotificacionConsumida()
     }
     NavHost(navController = nav, startDestination = Route.Login.route) {
         composable(Route.Login.route) { LoginScreen(sessionViewModel) }

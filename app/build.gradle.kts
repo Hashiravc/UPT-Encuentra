@@ -47,6 +47,10 @@ ksp {
 }
 
 dependencies {
+    implementation("androidx.camera:camera-camera2:1.5.3")
+    implementation("androidx.camera:camera-lifecycle:1.5.3")
+    implementation("androidx.camera:camera-view:1.5.3")
+    implementation("androidx.exifinterface:exifinterface:1.4.2")
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
     implementation(libs.work.runtime)

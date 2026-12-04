@@ -19,7 +19,8 @@ class RecuperacionRepository @Inject constructor(
     private val database: AppDatabase, private val api: SupabaseApi, private val sesion: SesionRepository,
     private val programar: ProgramarSincronizacion, private val gson: Gson,
     private val sincronizador: com.example.uptencuentra.data.sync.SincronizadorReportes,
-    private val coincidencias: com.example.uptencuentra.data.api.CoincidenciasAdapter
+    private val coincidencias: com.example.uptencuentra.data.api.CoincidenciasAdapter,
+    private val notificaciones: com.example.uptencuentra.data.notifications.CentroNotificaciones
 ) {
     fun observarCoincidencias(perdida: String) = sesion.usuario.flatMapLatest { usuario ->
         if (usuario == null) flowOf(emptyList()) else database.coincidenciaDao().observar(perdida, usuario.id)
@@ -43,6 +44,7 @@ class RecuperacionRepository @Inject constructor(
             database.coincidenciaDao().guardar(lista.map { CoincidenciaEntity(it.id, it.perdidaId, it.categoria,
                 it.zona, it.fecha, it.puntaje, gson.toJson(it.motivos), cuenta.id) })
         }
+        if (sesion.usuario.value?.id == cuenta.id) notificaciones.nuevas(cuenta.id, perdida, lista.map { it.id })
     }
 
     suspend fun solicitar(coincidencia: String, explicacion: String) {

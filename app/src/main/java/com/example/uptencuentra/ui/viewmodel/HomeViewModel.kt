@@ -20,7 +20,8 @@ class HomeViewModel @Inject constructor(
     private val programador: ProgramadorSincronizacion,
     repository: OfflineFirstReporteRepository,
     database: AppDatabase,
-    sincronizador: SincronizadorReportes
+    sincronizador: SincronizadorReportes,
+    private val notificaciones: com.example.uptencuentra.data.notifications.CentroNotificaciones
 ) : ViewModel() {
     private val reportes = repository
     val estadoSync = sincronizador.estado
@@ -33,6 +34,20 @@ class HomeViewModel @Inject constructor(
     val importando = mutableImportando.asStateFlow()
     private val mutableError = MutableStateFlow(false)
     val error = mutableError.asStateFlow()
+    private val mutableAlertas = MutableStateFlow(notificaciones.habilitadas(sesion.usuario.value?.id.orEmpty()))
+    val alertasActivas = mutableAlertas.asStateFlow()
+
+    fun activarAlertas() {
+        val cuenta = sesion.usuario.value ?: return
+        notificaciones.activar(cuenta.id, true)
+        mutableAlertas.value = true
+        sincronizar()
+    }
+    fun desactivarAlertas() {
+        notificaciones.activar(sesion.usuario.value?.id.orEmpty(), false)
+        mutableAlertas.value = false
+    }
+    fun probarNotificacion() { notificaciones.prueba(sesion.usuario.value?.id.orEmpty()) }
 
     init { sincronizar() }
     fun sincronizar() { sesion.usuario.value?.takeUnless { it.esDemostracion }?.let { programador.programar(it.id) } }

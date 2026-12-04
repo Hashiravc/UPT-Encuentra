@@ -17,13 +17,15 @@ class SyncWorker @AssistedInject constructor(
     @Assisted context: Context,
     @Assisted parametros: WorkerParameters,
     private val sincronizador: SincronizadorReportes,
-    private val sesion: SesionRepository
+    private val sesion: SesionRepository,
+    private val alertas: com.example.uptencuentra.data.notifications.RevisorAlertas
 ) : CoroutineWorker(context, parametros) {
     override suspend fun doWork(): Result {
         val cuenta = inputData.getString("cuentaId") ?: return Result.failure()
         if (sesion.usuario.value?.id != cuenta) return Result.success()
         return try {
             sincronizador.sincronizar(cuenta)
+            alertas.revisar(cuenta)
             Result.success()
         } catch (cancelacion: CancellationException) {
             throw cancelacion
