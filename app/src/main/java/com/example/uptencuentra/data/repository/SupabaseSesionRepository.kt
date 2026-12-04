@@ -37,7 +37,8 @@ class SupabaseSesionRepository @Inject constructor(
     }
 
     override suspend fun iniciarSesion(correo: String, clave: String) = withContext(Dispatchers.IO) {
-        mutex.withLock { conservar(api.iniciarSesion(AccesoDto(normalizarCorreo(correo), clave))) }
+        mutex.withLock { conservar(api.iniciarSesion(AccesoDto(normalizarCorreo(
+            com.example.uptencuentra.domain.service.AccesosDemostracion.resolver(correo)), clave))) }
     }
 
     // Guarda la sesión del registro; devuelve false si el servidor no entrega credenciales de acceso.

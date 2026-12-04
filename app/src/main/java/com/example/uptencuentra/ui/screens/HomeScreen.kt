@@ -39,7 +39,7 @@ fun HomeScreen(onReportLost: () -> Unit, onReportFound: () -> Unit, onMyReports:
                 Text("Demostración sin conexión", style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.offline_demo_explanation))
             } else {
-                Text(correo)
+                Text(com.example.uptencuentra.domain.service.AccesosDemostracion.nombreVisible(correo))
                 Text("Reportes pendientes de enviar: $pendientes")
                 Text(when (estado) {
                 EstadoSincronizacion.EN_ESPERA -> "Los cambios se enviarán cuando haya conexión."

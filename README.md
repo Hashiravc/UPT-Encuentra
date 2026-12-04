@@ -44,6 +44,8 @@ WorkManager → Sincronizador → Retrofit/Gson → Supabase → Room
 
 ## Base de datos y prueba
 
+- Usuarios cortos `perdida`, `encontrar` y `admin`: [Accesos de demostración](docs/ACCESOS_DEMOSTRACION.md).
+
 - Integración IA, despliegue y casos de prueba: [Coincidencias IA](docs/COINCIDENCIAS_IA.md).
 - Permisos, cámara y alertas para la exposición: [Permisos Android](docs/PERMISOS_ANDROID.md).
 

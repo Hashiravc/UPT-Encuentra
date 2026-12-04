@@ -17,6 +17,7 @@ import com.example.uptencuentra.ui.components.AppScaffold
 import com.example.uptencuentra.ui.components.WelcomePanel
 import com.example.uptencuentra.ui.theme.Dimensions
 import com.example.uptencuentra.ui.viewmodel.SessionViewModel
+import com.example.uptencuentra.domain.service.AccesosDemostracion
 
 @Composable
 fun LoginScreen(viewModel: SessionViewModel) {
@@ -34,8 +35,8 @@ fun LoginScreen(viewModel: SessionViewModel) {
             Text(if (registro) "Registra tus datos" else "Bienvenido de nuevo", style = MaterialTheme.typography.headlineSmall)
             if (registro) OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") },
                 singleLine = true, enabled = !state.procesando, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(correo, { correo = it }, label = { Text("Correo electrónico") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), enabled = !state.procesando,
+            OutlinedTextField(correo, { correo = it }, label = { Text(if (registro) "Correo electrónico" else "Usuario o correo electrónico") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = if (registro) KeyboardType.Email else KeyboardType.Text), enabled = !state.procesando,
                 modifier = Modifier.fillMaxWidth())
             OutlinedTextField(clave, { clave = it }, label = { Text("Contraseña (mínimo 8 caracteres)") },
                 visualTransformation = PasswordVisualTransformation(), singleLine = true,
@@ -48,7 +49,8 @@ fun LoginScreen(viewModel: SessionViewModel) {
             if (validacion) Text(stringResource(R.string.access_validation), color = MaterialTheme.colorScheme.error)
             if (state.error) Text(stringResource(R.string.access_error), color = MaterialTheme.colorScheme.error)
             Button(enabled = !state.procesando, modifier = Modifier.fillMaxWidth(), onClick = {
-                validacion = !android.util.Patterns.EMAIL_ADDRESS.matcher(correo.trim()).matches() ||
+                val acceso = if (registro) correo.trim() else AccesosDemostracion.resolver(correo)
+                validacion = !android.util.Patterns.EMAIL_ADDRESS.matcher(acceso).matches() ||
                     clave.length < 8 || (registro && (nombre.trim().length !in 1..100 || clave != confirmacion))
                 if (!validacion) viewModel.acceder(nombre, correo, clave, registro)
             }) { Text(if (registro) "Registrarme" else "Ingresar") }
