@@ -20,7 +20,7 @@ import javax.inject.Singleton
 object AppModule {
     @Provides @Singleton
     fun database(@ApplicationContext context: Context): AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, "upt_encuentra.db").addMigrations(com.example.uptencuentra.data.local.Migraciones.VERSION_1_2, com.example.uptencuentra.data.local.Migraciones.VERSION_2_3).build()
+        Room.databaseBuilder(context, AppDatabase::class.java, "upt_encuentra.db").addMigrations(com.example.uptencuentra.data.local.Migraciones.VERSION_1_2, com.example.uptencuentra.data.local.Migraciones.VERSION_2_3, com.example.uptencuentra.data.local.Migraciones.VERSION_3_4).build()
 
     @Provides @Singleton
     fun gson(): Gson = Gson()

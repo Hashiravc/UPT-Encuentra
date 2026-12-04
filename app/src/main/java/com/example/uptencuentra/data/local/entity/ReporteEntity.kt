@@ -24,5 +24,6 @@ data class ReporteEntity(
     @androidx.room.ColumnInfo(defaultValue = "''") val accesorios: String = "",
     @androidx.room.ColumnInfo(defaultValue = "''") val inscripcion: String = "",
     val fotoLocal: String? = null,
-    val fotoRemota: String? = null
+    val fotoRemota: String? = null,
+    val tipoObjeto: String? = null
 )

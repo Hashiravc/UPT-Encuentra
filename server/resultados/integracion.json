@@ -1,0 +1,44 @@
+[
+  {
+    "caso": "IA-FACIL",
+    "posicionCorrecto": 1,
+    "candidatos": 1,
+    "puntajes": [
+      100
+    ],
+    "coincidencias": [
+      {
+        "referencia": "IA-FACIL-CORRECTO",
+        "puntaje": 100
+      }
+    ]
+  },
+  {
+    "caso": "IA-DIFICIL-USB",
+    "posicionCorrecto": 1,
+    "candidatos": 1,
+    "puntajes": [
+      83
+    ],
+    "coincidencias": [
+      {
+        "referencia": "IA-DIFICIL-USB-CORRECTO",
+        "puntaje": 83
+      }
+    ]
+  },
+  {
+    "caso": "IA-DIFICIL-AUDIO",
+    "posicionCorrecto": 1,
+    "candidatos": 1,
+    "puntajes": [
+      88
+    ],
+    "coincidencias": [
+      {
+        "referencia": "IA-DIFICIL-AUDIO-CORRECTO",
+        "puntaje": 88
+      }
+    ]
+  }
+]

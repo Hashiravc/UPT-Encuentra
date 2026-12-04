@@ -14,6 +14,9 @@ import com.example.uptencuentra.R
 import com.example.uptencuentra.domain.model.EstadoReporte
 import com.example.uptencuentra.domain.model.TipoReporte
 import com.example.uptencuentra.ui.components.AppScaffold
+import com.example.uptencuentra.ui.components.ReportBadge
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.Alignment
 import com.example.uptencuentra.ui.components.estadoReporteRecurso
 import com.example.uptencuentra.ui.theme.Dimensions
 import com.example.uptencuentra.ui.viewmodel.ReportsViewModel
@@ -25,18 +28,27 @@ fun ReportsScreen(onOpen: (String) -> Unit, onBack: () -> Unit, demostracion: Bo
         LazyColumn(Modifier.padding(padding).fillMaxSize(),
             contentPadding = PaddingValues(Dimensions.screenPadding),
             verticalArrangement = Arrangement.spacedBy(Dimensions.itemSpacing)) {
-            item { Text(stringResource(if (demostracion) R.string.offline_demo_explanation else R.string.local_notice)) }
+            item { Text(stringResource(if (demostracion) R.string.offline_demo_explanation else R.string.local_notice),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             if (state.cargando) item { CircularProgressIndicator() }
             else if (state.error) item { Text(stringResource(R.string.load_error)) }
             else if (state.reportes.isEmpty()) item { Text("Todavía no hay reportes en este dispositivo.") }
             items(state.reportes, key = { it.id }) { reporte ->
                 Card(Modifier.fillMaxWidth().clickable { onOpen(reporte.id) }) {
                     Column(Modifier.padding(Dimensions.screenPadding), verticalArrangement = Arrangement.spacedBy(Dimensions.compactSpacing)) {
-                        Text(reporte.categoria, style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(if (reporte.tipo == TipoReporte.PERDIDO) R.string.lost else R.string.found))
-                        Text(reporte.descripcion, maxLines = 2)
-                        Text(reporte.ubicacion.zona)
-                        Text(stringResource(estadoReporteRecurso(reporte.estado)))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(reporte.tipoObjeto ?: reporte.categoria, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                            ReportBadge(stringResource(if (reporte.tipo == TipoReporte.PERDIDO) R.string.lost else R.string.found),
+                                positive = reporte.tipo == TipoReporte.ENCONTRADO)
+                        }
+                        Text(reporte.descripcion, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text("${reporte.ubicacion.zona} · ${reporte.fechaEvento}", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(reporte.ubicacion.referencia, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(estadoReporteRecurso(reporte.estado)), style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }

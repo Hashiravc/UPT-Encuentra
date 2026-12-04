@@ -24,3 +24,5 @@ local.properties
 .env
 .env.*
 !.env.example
+/server/.test-*
+/server/deploy/

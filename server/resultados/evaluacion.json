@@ -1,0 +1,37 @@
+[
+  {
+    "perdida": "IA-FACIL-PERDIDA",
+    "hallazgo": "IA-FACIL-CORRECTO",
+    "coseno": 1
+  },
+  {
+    "perdida": "IA-FACIL-PERDIDA",
+    "hallazgo": "IA-FACIL-DISTRACTOR",
+    "coseno": 0.7237
+  },
+  {
+    "perdida": "IA-DIFICIL-USB-PERDIDA",
+    "hallazgo": "IA-DIFICIL-USB-CORRECTO",
+    "coseno": 0.8045
+  },
+  {
+    "perdida": "IA-DIFICIL-USB-PERDIDA",
+    "hallazgo": "IA-DIFICIL-USB-DISTRACTOR",
+    "coseno": 0.5074
+  },
+  {
+    "perdida": "IA-DIFICIL-AUDIO-PERDIDA",
+    "hallazgo": "IA-DIFICIL-AUDIO-CORRECTO",
+    "coseno": 0.8561
+  },
+  {
+    "perdida": "IA-DIFICIL-AUDIO-PERDIDA",
+    "hallazgo": "IA-DIFICIL-AUDIO-OTRA-MARCA",
+    "coseno": 0.8255
+  },
+  {
+    "perdida": "IA-DIFICIL-AUDIO-PERDIDA",
+    "hallazgo": "IA-DIFICIL-AUDIO-CANCELADO",
+    "coseno": 1
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "estado": 200,
+  "modelo": "text-embedding-3-small",
+  "dimensiones": 512,
+  "tokens": 17
+}

@@ -18,7 +18,8 @@ import javax.inject.Inject
 class RecuperacionRepository @Inject constructor(
     private val database: AppDatabase, private val api: SupabaseApi, private val sesion: SesionRepository,
     private val programar: ProgramarSincronizacion, private val gson: Gson,
-    private val sincronizador: com.example.uptencuentra.data.sync.SincronizadorReportes
+    private val sincronizador: com.example.uptencuentra.data.sync.SincronizadorReportes,
+    private val coincidencias: com.example.uptencuentra.data.api.CoincidenciasAdapter
 ) {
     fun observarCoincidencias(perdida: String) = sesion.usuario.flatMapLatest { usuario ->
         if (usuario == null) flowOf(emptyList()) else database.coincidenciaDao().observar(perdida, usuario.id)
@@ -35,7 +36,7 @@ class RecuperacionRepository @Inject constructor(
         val lista = if (cuenta.esDemostracion) {
             val motor = MotorCoincidencias(); val p = ReporteMapper.aDominio(reporte)
             database.reporteDao().observarReportes("").first().mapNotNull { motor.comparar(p, ReporteMapper.aDominio(it)) }
-        } else api.buscarCoincidencias("Bearer ${sesion.tokenValido(cuenta.id)}", BuscarCoincidenciasRequest(perdida))
+        } else coincidencias.buscar(sesion.tokenValido(cuenta.id), perdida)
             .map { check(it.perdidaId == perdida); Coincidencia(it.id, it.perdidaId, it.categoria, it.zona, it.fecha, it.puntaje, it.motivos) }
         database.withTransaction {
             database.coincidenciaDao().limpiar(perdida, cuenta.id)

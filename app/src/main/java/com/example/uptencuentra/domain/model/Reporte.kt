@@ -16,7 +16,8 @@ class Reporte private constructor(
     val version: Int,
     val particulares: CaracteristicasParticulares,
     val fotoLocal: String?,
-    val fotoRemota: String?
+    val fotoRemota: String?,
+    val tipoObjeto: String? = null
 ) {
     init {
         require(id.isNotBlank() && categoria.isNotBlank() && categoria.length <= 80)
@@ -24,13 +25,14 @@ class Reporte private constructor(
         require(tipo != TipoReporte.ENCONTRADO || !areaEntrega.isNullOrBlank())
         require(areaEntrega == null || areaEntrega.length <= 120)
         require(version > 0)
+        require(tipoObjeto == null || tipoObjeto.length <= 80)
     }
 
     // Cancela un reporte activo y aumenta su versión sin modificar sus características.
     fun cancelar(): Reporte {
         check(estado == EstadoReporte.ACTIVO)
         return Reporte(id, tipo, categoria, descripcion, fechaEvento, ubicacion,
-            caracteristicas, areaEntrega, EstadoReporte.CANCELADO, version + 1, particulares, fotoLocal, fotoRemota)
+            caracteristicas, areaEntrega, EstadoReporte.CANCELADO, version + 1, particulares, fotoLocal, fotoRemota, tipoObjeto)
     }
 
     companion object {
@@ -39,12 +41,12 @@ class Reporte private constructor(
                   caracteristicas: CaracteristicasObjeto, areaEntrega: String?,
                   hoy: LocalDate = LocalDate.now(), id: String = UUID.randomUUID().toString(),
                   particulares: CaracteristicasParticulares = CaracteristicasParticulares(),
-                  fotoLocal: String? = null): Reporte {
+                  fotoLocal: String? = null, tipoObjeto: String? = null): Reporte {
             require(!fechaEvento.isAfter(hoy))
             return Reporte(id, tipo, categoria.trim(),
                 descripcion.trim(), fechaEvento, ubicacion, caracteristicas,
                 if (tipo == TipoReporte.ENCONTRADO) areaEntrega?.trim() else null,
-                EstadoReporte.ACTIVO, 1, particulares, fotoLocal, null)
+                EstadoReporte.ACTIVO, 1, particulares, fotoLocal, null, tipoObjeto)
         }
 
         // Reconstruye el reporte persistido conservando su identidad, estado y versión.
@@ -53,8 +55,8 @@ class Reporte private constructor(
                       caracteristicas: CaracteristicasObjeto, areaEntrega: String?,
                       estado: EstadoReporte, version: Int,
                       particulares: CaracteristicasParticulares = CaracteristicasParticulares(),
-                      fotoLocal: String? = null, fotoRemota: String? = null): Reporte =
+                      fotoLocal: String? = null, fotoRemota: String? = null, tipoObjeto: String? = null): Reporte =
             Reporte(id, tipo, categoria, descripcion, fechaEvento, ubicacion,
-                caracteristicas, areaEntrega, estado, version, particulares, fotoLocal, fotoRemota)
+                caracteristicas, areaEntrega, estado, version, particulares, fotoLocal, fotoRemota, tipoObjeto)
     }
 }

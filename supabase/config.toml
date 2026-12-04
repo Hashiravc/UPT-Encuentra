@@ -1,0 +1,3 @@
+[functions.coincidencias-ia]
+# Se conserva la verificacion de la plataforma y tambien se consulta Auth.
+verify_jwt = true

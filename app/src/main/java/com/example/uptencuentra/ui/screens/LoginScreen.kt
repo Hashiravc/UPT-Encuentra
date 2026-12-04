@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.uptencuentra.R
 import com.example.uptencuentra.ui.components.AppScaffold
+import com.example.uptencuentra.ui.components.WelcomePanel
 import com.example.uptencuentra.ui.theme.Dimensions
 import com.example.uptencuentra.ui.viewmodel.SessionViewModel
 
@@ -29,7 +30,8 @@ fun LoginScreen(viewModel: SessionViewModel) {
     AppScaffold(title = if (registro) "Crear cuenta" else "UPT Encuentra") { padding ->
         Column(Modifier.padding(padding).fillMaxSize().imePadding().verticalScroll(rememberScrollState())
             .padding(Dimensions.screenPadding), verticalArrangement = Arrangement.spacedBy(Dimensions.itemSpacing)) {
-            Text(if (registro) "Registra tus datos" else "Iniciar sesión", style = MaterialTheme.typography.headlineSmall)
+            WelcomePanel("Encuentra. Comparte. Ayuda.", "Objetos perdidos y encontrados en tu comunidad UPT.")
+            Text(if (registro) "Registra tus datos" else "Bienvenido de nuevo", style = MaterialTheme.typography.headlineSmall)
             if (registro) OutlinedTextField(nombre, { nombre = it }, label = { Text("Nombre") },
                 singleLine = true, enabled = !state.procesando, modifier = Modifier.fillMaxWidth())
             OutlinedTextField(correo, { correo = it }, label = { Text("Correo electrónico") }, singleLine = true,
@@ -55,7 +57,8 @@ fun LoginScreen(viewModel: SessionViewModel) {
             }
             OutlinedButton(onClick = viewModel::entrarDemostracion, enabled = !state.procesando,
                 modifier = Modifier.fillMaxWidth()) { Text("Entrar sin internet") }
-            Text("El registro y el primer ingreso necesitan internet. La sesión y tus reportes se conservan localmente.")
+            Text("El registro y el primer ingreso necesitan internet. La sesión y tus reportes se conservan localmente.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (state.procesando) CircularProgressIndicator()
         }
     }

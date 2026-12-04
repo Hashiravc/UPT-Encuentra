@@ -20,12 +20,13 @@ data class ReporteRemotoDto(
     val version: Int,
     @SerializedName("creado_en") val creadoEn: String,
     val particulares: CaracteristicasParticulares? = null,
-    @SerializedName("foto_ruta") val fotoRuta: String? = null
+    @SerializedName("foto_ruta") val fotoRuta: String? = null,
+    @SerializedName("tipo_objeto") val tipoObjeto: String? = null
 ) {
     fun aEntity() = ReporteMapper.aEntity(
         Reporte.restaurar(id, TipoReporte.valueOf(tipo), categoria, descripcion,
             LocalDate.parse(fechaEvento), UbicacionReporte(zona, referencia),
             CaracteristicasObjeto(caracteristicas.marca.orEmpty(), caracteristicas.modelo.orEmpty(),
-                caracteristicas.color.orEmpty()), areaEntrega, EstadoReporte.valueOf(estado), version, particulares ?: CaracteristicasParticulares(), fotoRemota = fotoRuta),
+                caracteristicas.color.orEmpty()), areaEntrega, EstadoReporte.valueOf(estado), version, particulares ?: CaracteristicasParticulares(), fotoRemota = fotoRuta, tipoObjeto = tipoObjeto),
         Instant.parse(creadoEn).toEpochMilli()).copy(cuentaId = autorId)
 }

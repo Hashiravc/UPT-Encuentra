@@ -17,5 +17,6 @@ data class ReporteDto(
     val version: Int,
     val particulares: com.example.uptencuentra.domain.model.CaracteristicasParticulares? = null,
     val fotoLocal: String? = null,
-    val fotoRuta: String? = null
+    val fotoRuta: String? = null,
+    val tipoObjeto: String? = null
 )

@@ -12,6 +12,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.uptencuentra.R
 import com.example.uptencuentra.data.sync.EstadoSincronizacion
 import com.example.uptencuentra.ui.components.AppScaffold
+import com.example.uptencuentra.ui.components.WelcomePanel
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.example.uptencuentra.ui.theme.Dimensions
 import com.example.uptencuentra.ui.viewmodel.HomeViewModel
 
@@ -27,6 +30,9 @@ fun HomeScreen(onReportLost: () -> Unit, onReportFound: () -> Unit, onMyReports:
     AppScaffold(title = "Inicio") { padding ->
         Column(Modifier.padding(padding).fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(Dimensions.screenPadding), verticalArrangement = Arrangement.spacedBy(Dimensions.itemSpacing)) {
+            WelcomePanel("Un lugar para reencontrar", "Reporta lo que perdiste o ayuda a devolver un objeto.")
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (demostracion) {
                 Text("Demostración sin conexión", style = MaterialTheme.typography.titleLarge)
                 Text(stringResource(R.string.offline_demo_explanation))
@@ -35,15 +41,19 @@ fun HomeScreen(onReportLost: () -> Unit, onReportFound: () -> Unit, onMyReports:
                 Text("Reportes pendientes de enviar: $pendientes")
                 Text(when (estado) {
                 EstadoSincronizacion.EN_ESPERA -> "Los cambios se enviarán cuando haya conexión."
-                EstadoSincronizacion.SINCRONIZANDO -> "Sincronizando con Supabase…"
+                EstadoSincronizacion.SINCRONIZANDO -> "Sincronizando tus reportes…"
                 EstadoSincronizacion.ACTUALIZADO -> "Última sincronización completada."
                 EstadoSincronizacion.SIN_CONEXION -> "Sin conexión. Tus cambios siguen guardados en este dispositivo."
                 EstadoSincronizacion.SESION_VENCIDA -> "La sesión necesita renovarse. Cierra sesión e ingresa otra vez; tus reportes se conservarán."
                 EstadoSincronizacion.ERROR -> "No se pudo sincronizar. Los pendientes se conservan. Puedes volver a intentar."
                 })
             }
+            }
+            }
+            Text("¿Qué necesitas hacer?", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Button(onClick = onReportLost, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.report_lost_title)) }
             Button(onClick = onReportFound, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.report_found_title)) }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             OutlinedButton(onClick = onMyReports, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.local_reports)) }
             OutlinedButton(onClick = onRequests, modifier = Modifier.fillMaxWidth()) { Text("Mis solicitudes") }
             if (esEncargado) OutlinedButton(onClick = onEncargado, modifier = Modifier.fillMaxWidth()) { Text("Recepción y entrega") }

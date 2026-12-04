@@ -1,5 +1,10 @@
 # UPT Encuentra: funcionamiento implementado
 
+Actualizacion: las cuentas conectadas utilizan ahora OpenAI y pgvector para buscar
+coincidencias. Consulta [Coincidencias IA](COINCIDENCIAS_IA.md) para el flujo actual,
+las pruebas y el despliegue. La base local es Room version 4, con migracion sin
+borrado de datos y conservacion de `tipoObjeto`.
+
 ## Acceso
 Se registra nombre, correo y contraseña mediante Supabase Auth. No se limita el dominio del correo. Supabase crea automáticamente el perfil con rol usuario. Google está desactivado y no se implementó recuperación de contraseña.
 
@@ -15,7 +20,7 @@ Los formularios piden al menos una característica particular: señal, accesorio
 
 El propietario de una pérdida abre Posibles coincidencias desde su detalle. No hay un catálogo de todos los hallazgos. En línea, Supabase compara las características privadas y entrega únicamente categoría, zona, fecha, puntaje y motivos generales. No entrega la descripción privada, la foto ni los detalles identificativos del hallazgo al solicitante.
 
-Coincidir solamente en marca, modelo y color no alcanza. Primero se exige similitud en un campo particular; luego se suman criterios generales. El puntaje ordena candidatos y no demuestra propiedad. El algoritmo es comparación de palabras normalizadas, sin inteligencia artificial ni análisis de imágenes.
+En linea se comparan embeddings de las descripciones y datos generales mediante OpenAI y pgvector. Se filtran categoria, fecha, marca y modelo; el puntaje ordena sugerencias y no demuestra propiedad. Los detalles privados no se envian a OpenAI. La entrega sigue requiriendo validacion presencial. La demostracion local conserva el motor de palabras normalizadas.
 
 En el espacio local, MotorCoincidencias ejecuta la misma regla con los reportes del dispositivo para poder mostrar el flujo sin red. En una cuenta real, buscar candidatos nuevos requiere internet; los resultados ya descargados permanecen en Room.
 

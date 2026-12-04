@@ -18,7 +18,7 @@ reportar → buscar coincidencias → verificar → recuperar
 - Sesión persistida y espacio independiente para entrar sin internet
 - Reporte de objetos perdidos y encontrados
 - Lista de reportes y detalle con estado
-- Coincidencias entre reportes mediante reglas básicas (sin IA)
+- Coincidencias semánticas con OpenAI y pgvector; reglas locales para demostración sin conexión
 - Solicitudes privadas, recepción universitaria y validación presencial de la entrega
 - Fotos privadas en Supabase Storage y sincronización offline first
 
@@ -41,6 +41,8 @@ WorkManager → Sincronizador → Retrofit/Gson → Supabase → Room
 4. Ejecutar en un emulador o dispositivo con Android 8.0 (API 26) o superior. El primer registro requiere red; no se pide confirmación del correo por enlace.
 
 ## Base de datos y prueba
+
+- Integración IA, despliegue y casos de prueba: [Coincidencias IA](docs/COINCIDENCIAS_IA.md).
 
 - La migración está en `supabase/migrations/20261112_cuentas_fotos_recuperacion.sql`.
 - `supabase/seed_exposicion.sql` prepara un escenario adicional para las dos cuentas existentes indicadas en el script. No crea credenciales ni concede roles. Antes se deben subir las imágenes de referencia de `supabase/fixtures`, conservando sus subcarpetas, al bucket privado `fotos-reportes`.

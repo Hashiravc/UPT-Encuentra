@@ -28,11 +28,15 @@ class MigrationTest {
             anterior.version = 1
         }
         val actual = Room.databaseBuilder(context, AppDatabase::class.java, nombre)
-            .addMigrations(Migraciones.VERSION_1_2, Migraciones.VERSION_2_3).build()
+            .addMigrations(Migraciones.VERSION_1_2, Migraciones.VERSION_2_3, Migraciones.VERSION_3_4).build()
         try {
             actual.openHelper.writableDatabase.query("SELECT cuentaId FROM reportes WHERE id = 'demo'").use {
                 assertTrue(it.moveToFirst())
                 assertEquals("", it.getString(0))
+            }
+            actual.openHelper.writableDatabase.query("SELECT tipoObjeto FROM reportes WHERE id = 'demo'").use {
+                assertTrue(it.moveToFirst())
+                assertTrue(it.isNull(0))
             }
             actual.openHelper.writableDatabase.query("SELECT cuentaId FROM pendientes WHERE reporteId = 'demo'").use {
                 assertTrue(it.moveToFirst())

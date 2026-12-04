@@ -6,6 +6,8 @@ import okhttp3.ResponseBody
 import retrofit2.http.*
 
 interface SupabaseApi {
+    @POST(ConfiguracionOpenAI.rutaCoincidencias) suspend fun buscarCoincidenciasIA(@Header("Authorization") token: String,
+        @Body datos: BuscarCoincidenciasRequest): List<CoincidenciaDto>
     @POST("auth/v1/token?grant_type=password") suspend fun iniciarSesion(@Body datos: AccesoDto): SesionDto
     @POST("auth/v1/signup") suspend fun registrar(@Body datos: RegistroDto): RegistroRespuestaDto
     @POST("auth/v1/token?grant_type=refresh_token") suspend fun renovarSesion(@Body datos: RenovarSesionDto): SesionDto

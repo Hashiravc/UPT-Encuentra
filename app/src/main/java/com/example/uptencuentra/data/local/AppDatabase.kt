@@ -7,7 +7,7 @@ import com.example.uptencuentra.data.local.dao.ReporteDao
 import com.example.uptencuentra.data.local.entity.PendienteEntity
 import com.example.uptencuentra.data.local.entity.ReporteEntity
 
-@Database(entities = [ReporteEntity::class, PendienteEntity::class, com.example.uptencuentra.data.local.entity.CoincidenciaEntity::class, com.example.uptencuentra.data.local.entity.SolicitudEntity::class], version = 3, exportSchema = true)
+@Database(entities = [ReporteEntity::class, PendienteEntity::class, com.example.uptencuentra.data.local.entity.CoincidenciaEntity::class, com.example.uptencuentra.data.local.entity.SolicitudEntity::class], version = 4, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun reporteDao(): ReporteDao
     abstract fun pendienteDao(): PendienteDao

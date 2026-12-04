@@ -11,7 +11,7 @@ class ReporteMapperTest {
     @Test fun roomYGsonConservanDatosAlIrYVolver() {
         val original = Reporte.crear(TipoReporte.ENCONTRADO, "Cuaderno", "Cuaderno azul con etiqueta",
             LocalDate.of(2026, 1, 1), UbicacionReporte("Patio", "Entrada de la facultad"),
-            CaracteristicasObjeto("", "", "Azul"), "Área universitaria").cancelar()
+            CaracteristicasObjeto("", "", "Azul"), "Área universitaria", tipoObjeto = "Cuaderno A4").cancelar()
         val restaurado = ReporteMapper.aDominio(ReporteMapper.aEntity(original, 100L))
         val dto = ReporteMapper.aDto(restaurado)
         val gson = Gson()
@@ -21,5 +21,7 @@ class ReporteMapperTest {
         assertEquals(original.estado, restaurado.estado)
         assertEquals(original.version, restaurado.version)
         assertEquals(original.caracteristicas, restaurado.caracteristicas)
+        assertEquals("Cuaderno A4", restaurado.tipoObjeto)
+        assertEquals("Cuaderno A4", desdeJson.tipoObjeto)
     }
 }
