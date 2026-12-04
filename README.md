@@ -69,7 +69,7 @@ WorkManager → Sincronizador → Retrofit/Gson → Supabase → Room
 |---|---|
 | Ariana Byanca Sofía Espinoza Castañeda | 2022073904 |
 | Hashira Belén Vargas Candia | 2022075480 |
-| Richard Podesta | — |
+| Richard Podesta | 2022075743 |
 
 **Docente:** ING. ALBERTO JOHNATAN FLOR RODRIGUEZ · **Universidad Privada de Tacna**
 
