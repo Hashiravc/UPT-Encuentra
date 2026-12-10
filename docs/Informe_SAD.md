@@ -4,8 +4,6 @@
 **Versión:** 2.0
 **Estado:** descripción de la implementación actual y de las validaciones que todavía quedan pendientes.
 
-> Este documento se preparó como parte del proyecto académico. Resume las decisiones que fuimos tomando al implementar la aplicación; por eso, cuando no contamos con mediciones o pruebas suficientes, lo indicamos en lugar de presentar esos datos como resultados.
-
 ## Índice general
 
 1. [Introducción](#1-introducción)
@@ -223,20 +221,57 @@ El umbral semántico configurado es 0.78. Es una decisión inicial probada con e
 
 | Actor | Responsabilidad |
 |---|---|
-| Usuario | Publicar una pérdida o hallazgo, buscar candidatos, enviar una solicitud y revisar su estado. |
-| Encargado | Registrar la recepción física del objeto, revisar la solicitud y confirmar o rechazar la entrega después de verificarla. |
-| Administrador de Supabase | Configurar el proyecto y asignar o retirar el rol de encargado; no realiza estas tareas desde la app. |
-| Supabase y OpenAI | Proveer autenticación, persistencia, almacenamiento privado y generación de embeddings, respectivamente. Son servicios externos, no actores humanos. |
+| Usuario | Crear y consultar reportes, buscar candidatos, gestionar sus solicitudes y usar el modo de demostración. |
+| Encargado | Consultar hallazgos y solicitudes, registrar recepción y resolver la devolución después de verificarla presencialmente. |
+| Administrador de Supabase | Configurar el proyecto y asignar o retirar el rol de encargado. Esta administración se realiza fuera de la app. |
+| Servicios externos | Supabase autentica y procesa operaciones remotas; OpenAI genera embeddings desde la Edge Function. No son actores humanos. |
 
 ### 5.2 Casos de uso
 
+El siguiente diagrama resume los once casos funcionales documentados. La sincronización ocurre en segundo plano como parte de varios casos y no se considera una pantalla independiente.
+
+```mermaid
+flowchart LR
+    U["Usuario"] --> UC01(["CU-01 Crear cuenta"])
+    U --> UC02(["CU-02 Iniciar o cerrar sesión"])
+    U --> UC03(["CU-03 Entrar a demostración"])
+    U --> UC04(["CU-04 Asociar reportes de demostración"])
+    U --> UC05(["CU-05 Publicar reporte"])
+    U --> UC06(["CU-06 Consultar y gestionar reportes"])
+    U --> UC07(["CU-07 Buscar coincidencias"])
+    U --> UC08(["CU-08 Configurar alertas locales"])
+    U --> UC09(["CU-09 Solicitar recuperación"])
+    U --> UC10(["CU-10 Consultar solicitudes"])
+    E["Encargado"] --> UC11(["CU-11 Recibir y resolver devolución"])
+
+    subgraph APP["UPT Encuentra"]
+        UC01
+        UC02
+        UC03
+        UC04
+        UC05
+        UC06
+        UC07
+        UC08
+        UC09
+        UC10
+        UC11
+    end
+```
+
 | ID | Caso de uso | Actor principal | Resultado |
 |---|---|---|---|
-| CU-01 | Publicar reporte | Usuario | Reporte visible localmente y pendiente o completado en el servidor. |
-| CU-02 | Buscar coincidencias | Usuario | Lista de candidatos resumidos para una pérdida propia. |
-| CU-03 | Solicitar recuperación | Usuario | Solicitud privada registrada o conservada para envío. |
-| CU-04 | Recibir y entregar objeto | Encargado | Estados actualizados y entrega registrada después de validación presencial. |
-| CU-05 | Sincronizar información | Usuario / aplicación | Cambios locales enviados y estados remotos actualizados en Room. |
+| CU-01 | Crear cuenta | Usuario | Cuenta registrada en Supabase Auth y sesión iniciada si el servicio devuelve una sesión. |
+| CU-02 | Iniciar o cerrar sesión | Usuario | Sesión abierta, renovada o cerrada; la contraseña no se conserva en la app. |
+| CU-03 | Entrar a demostración | Usuario | Espacio local separado que se puede utilizar sin cuenta remota. |
+| CU-04 | Asociar reportes de demostración | Usuario | Reportes locales asociados y encolados para la cuenta, solo después de confirmar. |
+| CU-05 | Publicar reporte | Usuario | Reporte perdido o hallazgo guardado localmente y pendiente o completado en el servidor. |
+| CU-06 | Consultar y gestionar reportes | Usuario | Reportes propios observados en Room; un reporte activo puede cancelarse. |
+| CU-07 | Buscar coincidencias | Usuario | Candidatos resumidos para una pérdida propia activa. |
+| CU-08 | Configurar alertas locales | Usuario | Revisión periódica de coincidencias habilitada o deshabilitada según permisos y preferencia. |
+| CU-09 | Solicitar recuperación | Usuario | Explicación privada registrada localmente y enviada al servidor cuando corresponda. |
+| CU-10 | Consultar solicitudes | Usuario | Estado de las solicitudes propias mostrado desde los datos locales sincronizados. |
+| CU-11 | Recibir y resolver devolución | Encargado | Recepción, decisión y entrega registradas con actualización de estados en el servidor. |
 
 ### 5.3 Reglas de negocio
 
@@ -255,37 +290,93 @@ El umbral semántico configurado es 0.78. Es una decisión inicial probada con e
 
 ### 5.4 Especificación de los casos centrales
 
-#### CU-01 — Publicar reporte
+#### CU-01 — Crear cuenta
 
-- **Actor:** usuario autenticado; el modo de demostración permite probar el flujo local.
-- **Precondición:** la aplicación está abierta y hay un espacio de trabajo seleccionado.
-- **Flujo principal:** elegir perdido o encontrado → completar los campos → validar fecha y particularidad → adjuntar foto si es hallazgo → guardar en Room → programar sincronización para una cuenta conectada.
-- **Alternativas:** si faltan datos, la interfaz muestra la validación; sin red, el reporte se conserva pendiente; si se cancela antes de guardar, no se crea.
-- **Postcondición:** el reporte queda visible en el espacio local y se envía al recuperar conectividad cuando corresponda.
+- **Actor:** usuario nuevo.
+- **Precondición:** hay conexión y el correo no está asociado a una cuenta existente.
+- **Flujo principal:** abrir registro → ingresar nombre, correo y contraseña → repetir contraseña → validar formato y campos → enviar a Supabase Auth.
+- **Alternativas:** datos inválidos se indican en la pantalla; un error del servicio impide el registro y se muestra como error.
+- **Postcondición:** si Auth devuelve una sesión, la app programa la sincronización de esa cuenta.
 
-#### CU-02 — Buscar coincidencias
+#### CU-02 — Iniciar o cerrar sesión
 
-- **Actor:** usuario dueño de una pérdida.
-- **Precondición:** la pérdida está activa; para una cuenta real debe estar sincronizada y la persona debe tener conexión.
-- **Flujo principal:** abrir el detalle → solicitar búsqueda → el servidor verifica identidad y estado → filtra hallazgos compatibles → reutiliza o genera embeddings → compara con pgvector → devuelve hasta cinco resúmenes → Room guarda los resultados.
-- **Alternativas:** sin conexión no se obtienen candidatos nuevos; si falla la función de IA con errores temporales determinados, se intenta el comparador anterior; un error de autorización se comunica como error y no se presenta como búsqueda exitosa.
-- **Postcondición:** se muestran candidatos resumidos, sin los detalles privados del hallazgo.
+- **Actor:** usuario con una cuenta existente.
+- **Precondición:** para ingresar por primera vez hay conexión y credenciales válidas.
+- **Flujo principal:** ingresar correo y contraseña → autenticar → conservar la sesión con el almacenamiento protegido disponible en Android → abrir inicio; al salir, cerrar sesión y limpiar trabajos/avisos vinculados.
+- **Alternativas:** si venció la sesión, la app informa que se debe ingresar nuevamente; los reportes locales de la cuenta se conservan.
+- **Postcondición:** la sesión corresponde a una sola cuenta activa.
 
-#### CU-03 — Solicitar recuperación
+#### CU-03 — Entrar a demostración
+
+- **Actor:** usuario que desea probar la app localmente.
+- **Precondición:** la pantalla de acceso está disponible.
+- **Flujo principal:** elegir “Entrar sin internet” → la app abre el espacio local de demostración y detiene los trabajos de la sesión remota.
+- **Alternativas:** el modo de demostración no realiza búsquedas remotas ni publica sus datos automáticamente.
+- **Postcondición:** el usuario puede probar reportes y coincidencias locales en un espacio independiente.
+
+#### CU-04 — Asociar reportes de demostración
+
+- **Actor:** usuario autenticado con reportes locales sin cuenta.
+- **Precondición:** existen reportes de demostración y la cuenta activa pertenece al usuario.
+- **Flujo principal:** elegir asociar reportes → revisar la advertencia → confirmar → la app asigna la cuenta y encola los reportes para sincronización.
+- **Alternativas:** cancelar el diálogo no cambia la propiedad ni envía los reportes.
+- **Postcondición:** los datos confirmados pasan a formar parte del espacio de esa cuenta y pueden sincronizarse.
+
+#### CU-05 — Publicar reporte
+
+- **Actor:** usuario autenticado o usuario en modo de demostración.
+- **Precondición:** existe un espacio local activo.
+- **Flujo principal:** elegir reportar perdido o encontrado → completar datos generales y por lo menos una particularidad → validar formulario → guardar en Room.
+- **Alternativas:** el hallazgo exige foto y área de entrega; si no hay conexión el reporte queda guardado localmente y, para una cuenta, pendiente de envío.
+- **Postcondición:** el reporte aparece en la lista correspondiente. En una cuenta real WorkManager intenta sincronizarlo.
+
+#### CU-06 — Consultar y gestionar reportes
+
+- **Actor:** usuario.
+- **Precondición:** hay reportes asociados al espacio local o a la cuenta activa.
+- **Flujo principal:** abrir mis reportes → observar la lista filtrada por cuenta → elegir uno para ver detalle → si continúa activo, solicitar su cancelación.
+- **Alternativas:** no se permite cancelar un reporte de otra cuenta ni editar sus características publicadas; si está sin conexión, la cancelación queda encolada cuando corresponda.
+- **Postcondición:** la lista y el detalle reflejan los datos locales más recientes.
+
+#### CU-07 — Buscar coincidencias
+
+- **Actor:** usuario propietario de una pérdida.
+- **Precondición:** la pérdida está activa y pertenece a la cuenta; la búsqueda real requiere conexión.
+- **Flujo principal:** abrir el detalle → solicitar búsqueda → el backend valida propietario y estado → filtra candidatos → genera o reutiliza embeddings → pgvector compara vectores → la app guarda y muestra hasta cinco resúmenes.
+- **Alternativas:** en demostración se usa el comparador local; si la Edge Function falla con errores de servicio previstos, la app intenta el comparador anterior; los errores de autorización se muestran y no se presentan como una búsqueda exitosa.
+- **Postcondición:** el usuario ve categoría, zona, fecha, puntaje y motivos generales, no la foto o las características privadas del hallazgo.
+
+#### CU-08 — Configurar alertas locales
+
+- **Actor:** usuario autenticado.
+- **Precondición:** la app está en una cuenta real; el sistema operativo puede requerir permiso de notificaciones.
+- **Flujo principal:** elegir activar alertas → conceder permiso si se solicita → la app realiza revisiones periódicas locales y notifica cuando se detectan coincidencias.
+- **Alternativas:** sin permiso o con alertas desactivadas no se publican notificaciones; no es un servicio push ni garantiza una hora exacta de revisión.
+- **Postcondición:** la preferencia queda asociada al espacio de la cuenta.
+
+#### CU-09 — Solicitar recuperación
 
 - **Actor:** usuario dueño de la pérdida.
 - **Precondición:** existe una coincidencia disponible.
-- **Flujo principal:** elegir candidato → redactar explicación → validar longitud → guardar solicitud → enviarla o dejarla pendiente → consultar su estado más adelante.
-- **Alternativas:** si la solicitud ya no es válida o el candidato cambió de estado, el servidor rechaza la operación; la solicitud no debe mostrarse como aprobada.
-- **Postcondición:** la solicitud queda registrada localmente y, al sincronizar, en estado pendiente del servidor.
+- **Flujo principal:** elegir candidato → redactar explicación privada → validar que tenga entre 10 y 1000 caracteres → guardar la solicitud → programar envío si corresponde.
+- **Alternativas:** una solicitud activa duplicada o un candidato que dejó de ser válido se rechaza; en demostración la solicitud permanece local.
+- **Postcondición:** la solicitud aparece en la lista local como pendiente local/envío o con el estado remoto recibido.
 
-#### CU-04 — Recibir y entregar objeto
+#### CU-10 — Consultar solicitudes
+
+- **Actor:** usuario solicitante.
+- **Precondición:** existe al menos una solicitud local o sincronizada asociada a la cuenta.
+- **Flujo principal:** abrir “Mis solicitudes” → observar los datos almacenados en Room → revisar el último estado descargado.
+- **Alternativas:** sin conexión se muestra el estado conocido localmente, que puede no reflejar un cambio remoto reciente.
+- **Postcondición:** el usuario conoce el último estado disponible; la vista no decide ni aprueba la solicitud.
+
+#### CU-11 — Recibir y resolver devolución
 
 - **Actor:** encargado autorizado.
-- **Precondición:** sesión activa con rol encargado, hallazgo disponible y una solicitud para revisar.
-- **Flujo principal:** registrar recepción y área → revisar presencialmente el objeto y la explicación → aprobar o rechazar → al momento de devolverlo, confirmar la entrega → el servidor registra la operación y actualiza estados relacionados.
-- **Alternativas:** sin rol, sin custodia, con reporte inactivo o sin verificación presencial, no se permite completar la transición.
-- **Postcondición:** queda un registro de la entrega y los reportes y solicitudes relacionados reflejan el resultado.
+- **Precondición:** sesión con rol `encargado`, conexión y un hallazgo o solicitud operable.
+- **Flujo principal:** consultar hallazgos y solicitudes → registrar recepción con un área → revisar el caso presencialmente → resolver como aprobado o rechazado → al entregar, confirmar la acción tras nueva verificación → el servidor actualiza reportes y solicitudes relacionados.
+- **Alternativas:** sin rol, sin custodia, con pérdida inactiva o sin confirmación de verificación, el servidor rechaza la transición; no hay operación offline.
+- **Postcondición:** se registra la custodia o entrega y se actualizan los estados autorizados.
 
 ## 6. Vista lógica
 
